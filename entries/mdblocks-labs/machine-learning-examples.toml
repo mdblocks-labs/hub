@@ -6,3 +6,13 @@ repository_id = 1468323091
 commit = "5942e3125b9b3b8d08a42d4d3ba9408ffc93cdea"
 tag = "v0.1.0"
 reviewer = "mdblocks-team"
+
+[[reviewed]]
+commit = "e0ab595ede9ccc1c893c3a5d08313aeec00a178a"
+tag = "v0.1.1"
+reviewer = "mdblocks-team"
+
+[[reviewed.cleared]]
+check = "secrets"
+date = 2026-11-23
+reviewer = "mdblocks-team"
