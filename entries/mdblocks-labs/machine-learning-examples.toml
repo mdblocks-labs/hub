@@ -1,0 +1,8 @@
+format = 1
+source = "github:mdblocks-labs/machine-learning-examples"
+repository_id = 1468323091
+
+[[reviewed]]
+commit = "5942e3125b9b3b8d08a42d4d3ba9408ffc93cdea"
+tag = "v0.1.0"
+reviewer = "mdblocks-team"
