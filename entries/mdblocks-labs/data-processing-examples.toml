@@ -7,7 +7,7 @@ commit = "fc88301619e365a9377dc218b5bad27ce793f072"
 tag = "v0.1.1"
 reviewer = "mdblocks-team"
 
-[[reviewed.cleared]]
-check = "codeql"
-date = 2026-11-23
+[[reviewed]]
+commit = "9edba1a4f6388750ba920c925060ea737a24d6f5"
+tag = "v0.2.0"
 reviewer = "mdblocks-team"
