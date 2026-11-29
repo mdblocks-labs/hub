@@ -35,16 +35,20 @@ jobs:
       - name: Check the repository and list the changed entries
         id: plan
         run: |
-          # The published listing, so a field list change keeps every value in use.
+          # The published listing, so a field list change keeps every value in
+          # use. Only a fields.toml change reads it: a listing an older mdb
+          # wrote need not parse under the pinned one.
           args=()
-          code=$(curl -sS -o listing.json -w '%{http_code}' https://mdblocks.com/hub-staging/v3/listing.json || true)
-          if [ "$code" = 200 ]; then
-            args+=(--listing listing.json)
-          elif ! git -C head diff --quiet HEAD^1 HEAD -- fields.toml && [ -n "$(find base/entries -name '*.toml' -print -quit 2>/dev/null)" ]; then
-            echo "::error::The published listing answered $code, so this fields.toml change can't be checked against the fields listed libraries use. Re-run once it answers."
-            exit 1
-          else
-            echo "::warning::The published listing answered $code; field list changes are not checked against it"
+          if ! git -C head diff --quiet HEAD^1 HEAD -- fields.toml; then
+            code=$(curl -sS -o listing.json -w '%{http_code}' https://mdblocks.com/hub-staging/v3/listing.json || true)
+            if [ "$code" = 200 ]; then
+              args+=(--listing listing.json)
+            elif [ -n "$(find base/entries -name '*.toml' -print -quit 2>/dev/null)" ]; then
+              echo "::error::The published listing answered $code, so this fields.toml change can't be checked against the fields listed libraries use. Re-run once it answers."
+              exit 1
+            else
+              echo "::warning::The published listing answered $code; field list changes are not checked against it"
+            fi
           fi
           status=0
           "$RUNNER_TEMP/tools/bin/mdb" library hub-check head --base base "${args[@]}" --json > plan.json || status=$?
