@@ -53,7 +53,15 @@ jobs:
           status=0
           "$RUNNER_TEMP/tools/bin/mdb" library hub-check head --base base "${args[@]}" --json > plan.json || status=$?
           "$RUNNER_TEMP/tools/bin/mdb" library hub-check head --base base "${args[@]}" || true
-          echo "listed=$(jq -c '[.changes[] | select(.kind == "first_publication" or .kind == "update")]' plan.json)" >> "$GITHUB_OUTPUT"
+          # A pin change also checks every listed commit that main's build
+          # would recheck after the merge (hub-repo.md §4.1), so a pin a listed
+          # library fails is found here.
+          rechecked='[]'
+          if ! git -C head diff --quiet HEAD^1 HEAD -- checks/tools.toml; then
+            rechecked=$(python3 head/checks/scripts/published.py fetch head https://mdblocks.com/hub-staging/v3 published | sed -n 's/^missing=//p')
+          fi
+          echo "listed=$(jq -c --argjson rechecked "$rechecked" '[.changes[] | select(.kind == "first_publication" or .kind == "update")] as $changed
+            | $changed + [$rechecked[] | select(.entry as $e | $changed | all(.entry != $e))]' plan.json)" >> "$GITHUB_OUTPUT"
           exit $status
 
       - name: Check the Lucide list against its pinned package
