@@ -26,3 +26,8 @@ reviewer = "ShahyarTaheri"
 commit = "c0bba314ade725ded33a4330db19dc6017c34fb9"
 tag = "v0.2.3"
 reviewer = "ShahyarTaheri"
+
+[[reviewed]]
+commit = "49d1cdda2d452da35f4a5143c47964616deed749"
+tag = "v0.2.4"
+reviewer = "ShahyarTaheri"
