@@ -30,14 +30,16 @@ LISTING = PREFIX + "listing.json"
 PENDING = "hub/purge.json"
 HUB_NAME = re.compile(r"^[a-z_][a-z0-9_-]{0,38}$")
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
+DIAGRAM = re.compile(r"^[0-9a-f]{16}\.json$")
 THUMBNAILS = {"icon.svg", "icon.png", "icon-dark.svg", "icon-dark.png", "cover.png", "cover.jpg", "cover.webp"}
 CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
 
 def valid_key(key):
     """A key the catalog writes (block-cards.md §8), the site Worker's rule:
-    the listing, `<owner>/<name>/<sha>.json`, or a thumbnail whose folders are
-    a member's path under libraries.md's rule."""
+    the listing, `<owner>/<name>/<sha>.json`, a diagram at
+    `<sha>/diagram/<hash>.json`, or a thumbnail whose folders are a member's
+    path under libraries.md's rule."""
     parts = key.removeprefix(PREFIX).split("/")
     if not key.startswith(PREFIX):
         return False
@@ -48,6 +50,8 @@ def valid_key(key):
     owner, name, file, *rest = parts
     if not rest:
         return file.endswith(".json") and bool(COMMIT.match(file[:-5]))
+    if len(rest) == 2 and rest[0] == "diagram" and DIAGRAM.match(rest[1]):
+        return bool(COMMIT.match(file))
     folders = rest[:-1]
     member = all(
         p not in ("", ".", "..") and p[1:2] != ":" and "\\" not in p and not CONTROL.search(p) for p in folders
