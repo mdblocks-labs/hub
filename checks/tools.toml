@@ -5,8 +5,8 @@
 
 [tools.mdb]
 # The x86_64-unknown-linux-musl archive.
-version = "0.1.12"
-sha256 = "8edf80ac1c62f79753d3cdcfbe89e651fb95de54f71003322fe0792027457107"
+version = "0.1.13"
+sha256 = "2c074141d088b2c1943d8e7f5314a1ae387397e36d2d64e71054200c706db65c"
 
 [tools.semgrep]
 version = "1.183.0"
