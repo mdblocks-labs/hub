@@ -46,12 +46,17 @@ jobs:
           echo "TOOLS=$RUNNER_TEMP/tools" >> "$GITHUB_ENV"
           hub/checks/scripts/install-tools.sh hub/checks/tools.toml "$RUNNER_TEMP/tools"
 
+      # Into `lib/repo/` beside an empty `mdblocks.toml`, as a run by
+      # reference places a checkout, so `mdb check` finds a project for a
+      # library whose root is a workflow (hub-repo.md §4).
       - name: Fetch the listed commit
-        run: hub/checks/scripts/fetch.sh "$SOURCE" "$COMMIT" lib tree.txt
+        run: |
+          mkdir lib && : > lib/mdblocks.toml
+          hub/checks/scripts/fetch.sh "$SOURCE" "$COMMIT" lib/repo tree.txt
 
       # A missing or unlisted `field` refuses the entry (hub-repo.md §3).
       - name: Check the library's fields
-        run: '"$TOOLS/bin/mdb" library hub-check hub --library lib'
+        run: '"$TOOLS/bin/mdb" library hub-check hub --library lib/repo'
 
       - name: Fetch the previous listed commit
         if: inputs.previous != ''
@@ -61,7 +66,7 @@ jobs:
         run: |
           args=()
           [ -n "$PREVIOUS" ] && args+=(--prev prev)
-          python3 hub/checks/scripts/run_checks.py --hub hub --lib lib --tree tree.txt \
+          python3 hub/checks/scripts/run_checks.py --hub hub --lib lib/repo --tree tree.txt \
             --entry "$ENTRY" --source "$SOURCE" --commit "$COMMIT" \
             --tools "$TOOLS" --out results "${args[@]}"
 
