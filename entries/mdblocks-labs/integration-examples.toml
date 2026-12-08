@@ -1,0 +1,8 @@
+format = 1
+source = "github:mdblocks-labs/integration-examples"
+repository_id = 1489060427
+
+[[reviewed]]
+commit = "2b1d8bb4b027723e6e2928014f55fd5ac6bac3cf"
+tag = "v0.1.0"
+reviewer = "mdblocks-team"
