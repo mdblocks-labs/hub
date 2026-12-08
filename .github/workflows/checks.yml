@@ -37,9 +37,12 @@ jobs:
         run: |
           # The published listing, so a field list change keeps every value in
           # use. Only a fields.toml change reads it: a listing an older mdb
-          # wrote need not parse under the pinned one.
+          # wrote need not parse under the pinned one. A pin change skips it: the
+          # old pin wrote the listing, and every listed commit is rechecked
+          # against this fields.toml below.
           args=()
-          if ! git -C head diff --quiet HEAD^1 HEAD -- fields.toml; then
+          if ! git -C head diff --quiet HEAD^1 HEAD -- fields.toml &&
+             git -C head diff --quiet HEAD^1 HEAD -- checks/tools.toml; then
             code=$(curl -sS -o listing.json -w '%{http_code}' https://mdblocks.com/hub-staging/v3/listing.json || true)
             if [ "$code" = 200 ]; then
               args+=(--listing listing.json)

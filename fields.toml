@@ -6,6 +6,7 @@ format = 1
 [[field]]
 name = "Engineering"
 color = "#5497d9"
+icon = "drafting-compass"
 
 [[field.domain]]
 name = "Mechanical engineering"
@@ -25,6 +26,7 @@ applications = ["Reaction kinetics", "Process simulation"]
 [[field]]
 name = "Science"
 color = "#36a980"
+icon = "atom"
 
 [[field.domain]]
 name = "Earth science"
@@ -44,6 +46,7 @@ applications = ["Optics", "Particle simulation"]
 [[field]]
 name = "Machine learning"
 color = "#9e80d1"
+icon = "brain-circuit"
 
 [[field.domain]]
 name = "Text"
@@ -73,6 +76,7 @@ applications = ["Classification", "Regression", "Forecasting"]
 [[field]]
 name = "Data processing"
 color = "#c48139"
+icon = "database"
 
 [[field.domain]]
 name = "Tables"
