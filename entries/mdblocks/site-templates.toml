@@ -1,0 +1,8 @@
+format = 1
+source = "github:mdblocks-labs/site-templates"
+repository_id = 1494603237
+
+[[reviewed]]
+commit = "2b7b56a83068e532f8386ad6a2f0a756a5817fe8"
+tag = "v0.1.0"
+reviewer = "mdblocks-team"
