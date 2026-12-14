@@ -46,12 +46,12 @@ jobs:
           echo "TOOLS=$RUNNER_TEMP/tools" >> "$GITHUB_ENV"
           hub/checks/scripts/install-tools.sh hub/checks/tools.toml "$RUNNER_TEMP/tools"
 
-      # Into `lib/repo/` beside an empty `mdblocks.toml`, as a run by
+      # Into `lib/repo/` beside an empty `.mdblocks/project.toml`, as a run by
       # reference places a checkout, so `mdb check` finds a project for a
       # library whose root is a workflow (hub-repo.md §4).
       - name: Fetch the listed commit
         run: |
-          mkdir lib && : > lib/mdblocks.toml
+          mkdir -p lib/.mdblocks && : > lib/.mdblocks/project.toml
           hub/checks/scripts/fetch.sh "$SOURCE" "$COMMIT" lib/repo tree.txt
 
       # A missing or unlisted `field` refuses the entry (hub-repo.md §3).
