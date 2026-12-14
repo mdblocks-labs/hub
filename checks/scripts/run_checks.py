@@ -154,7 +154,7 @@ class Library:
         diagnostics = list(self.cards["card"].get("diagnostics") or [])
         for path in top:
             done = run([self.mdb, "check", str(self.lib / path), "--json"], ok=(0, 1))
-            diagnostics += json.loads(done.stdout or "[]")
+            diagnostics += json.loads(done.stdout)["diagnostics"]
         errors = [d for d in diagnostics if d.get("severity") == "error"]
         warnings = [d for d in diagnostics if d.get("severity") == "warning"]
         first = lambda ds: f"{ds[0].get('code')} {ds[0].get('message')}".replace(f"{self.lib}/", "")
