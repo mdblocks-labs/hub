@@ -25,3 +25,4 @@ reviewer = "mdblocks-team"
 [[reviewed]]
 commit = "c8d2e81689c67f8102c0c3cae07cda0d975776e7"
 tag = "v0.3.3"
+reviewer = "mdblocks-team"
