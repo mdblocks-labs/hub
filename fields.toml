@@ -92,3 +92,8 @@ applications = ["Charts", "Documents", "Dashboards"]
 name = "Integration"
 icon = "plug"
 applications = ["Messaging", "Databases"]
+
+[[field.domain]]
+name = "Operations"
+icon = "activity"
+applications = ["Monitoring"]
