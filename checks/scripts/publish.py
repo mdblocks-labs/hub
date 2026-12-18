@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
-"""Upload a built index to one R2 bucket and purge what changed (hub-repo.md §10).
+"""Upload a built index to one R2 bucket (hub-repo.md §10).
 
-    publish.py OUT --bucket NAME --public-base URL [--dry-run]
+    publish.py OUT --bucket NAME [--dry-run]
 
 OUT holds `hub/v3/`, as `mdb library catalog` writes it. Every file must be
 JSON or an image within `block-cards.md` §8's caps and under `hub/v3/`;
 nothing in it is executed. Detail files and thumbnails go up before the
 listing, so the listing never names a missing file; keys no longer built are
-deleted after it. The URLs of deleted and overwritten keys are purged, and
-recorded at `hub/purge.json` in the bucket first, so a purge that fails is
-retried by the next run. Without
---dry-run it needs AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, R2_ENDPOINT,
-CF_PURGE_TOKEN and CF_ZONE_ID.
+deleted after it. The site keeps no copy of a file, so nothing needs purging.
+Without --dry-run it needs AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and
+R2_ENDPOINT.
 """
 import argparse
 import hashlib
@@ -20,14 +18,10 @@ import os
 import re
 import subprocess
 import sys
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 PREFIX = "hub/v3/"
 LISTING = PREFIX + "listing.json"
-# Outside PREFIX, so the site never serves it and `remote` never lists it.
-PENDING = "hub/purge.json"
 HUB_NAME = re.compile(r"^[a-z_][a-z0-9_-]{0,38}$")
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
 DIAGRAM = re.compile(r"^[0-9a-f]{16}\.json$")
@@ -120,35 +114,10 @@ def put(bucket, key, path, content_type, cache):
         "--content-type", content_type, "--cache-control", cache)
 
 
-def pending(bucket, tmp):
-    """The URLs an earlier run recorded and could not purge."""
-    if not aws("s3api", "list-objects-v2", "--bucket", bucket, "--prefix", PENDING).get("Contents"):
-        return []
-    aws("s3api", "get-object", "--bucket", bucket, "--key", PENDING, str(tmp))
-    urls = json.loads(tmp.read_text())
-    tmp.unlink()
-    return urls
-
-
-def purge(urls):
-    zone, token = os.environ["CF_ZONE_ID"], os.environ["CF_PURGE_TOKEN"]
-    for i in range(0, len(urls), 30):
-        request = urllib.request.Request(
-            f"https://api.cloudflare.com/client/v4/zones/{zone}/purge_cache",
-            data=json.dumps({"files": urls[i:i + 30]}).encode(),
-            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(request, timeout=30) as response:
-            if not json.load(response).get("success"):
-                raise RuntimeError("the purge failed")
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("out")
     parser.add_argument("--bucket", required=True)
-    parser.add_argument("--public-base", required=True)
     parser.add_argument("--dry-run", action="store_true")
     opts = parser.parse_args()
     root = Path(opts.out)
@@ -165,18 +134,9 @@ def main():
         sys.exit("no listing was built")
     have = {} if opts.dry_run else remote(opts.bucket)
     tmp = root / ".upload"
-    earlier = [] if opts.dry_run else pending(opts.bucket, tmp)
     upload = [k for k, (data, _) in built.items() if have.get(k) != hashlib.md5(data).hexdigest()]
     upload.sort(key=lambda k: k == LISTING)  # the listing last
     delete = sorted(set(have) - set(built))
-    url = lambda key: opts.public_base.rstrip("/") + "/" + urllib.parse.quote(key.removeprefix(PREFIX))
-    # A recheck rewrites a detail file at its commit-keyed URL. Recorded before
-    # any write, so a run that stops part way leaves the full list behind.
-    stale = sorted(set(earlier) | {url(k) for k in delete} | {url(k) for k in upload if k in have})
-    if stale and not opts.dry_run:
-        tmp.write_text(json.dumps(stale))
-        put(opts.bucket, PENDING, tmp, "application/json", "no-store")
-        tmp.unlink()
     for key in upload:
         print(f"upload {key}")
         if opts.dry_run:
@@ -190,10 +150,7 @@ def main():
         print(f"delete {key}")
         if not opts.dry_run:
             aws("s3api", "delete-object", "--bucket", opts.bucket, "--key", key)
-    if stale and not opts.dry_run:
-        purge(stale)
-        aws("s3api", "delete-object", "--bucket", opts.bucket, "--key", PENDING)
-    print(f"{len(upload)} uploaded, {len(delete)} deleted, {len(stale)} purged" + (" (dry run)" if opts.dry_run else ""))
+    print(f"{len(upload)} uploaded, {len(delete)} deleted" + (" (dry run)" if opts.dry_run else ""))
 
 
 if __name__ == "__main__":
