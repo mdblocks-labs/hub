@@ -19,7 +19,7 @@ concurrency:
 
 env:
   # Where the staging bucket's `hub/v3/` is served.
-  PUBLISHED: https://mdblocks.com/hub-staging/v3
+  PUBLISHED: https://hub-staging.mdblocks.com/v3
 
 jobs:
   plan:
@@ -146,7 +146,7 @@ jobs:
           R2_ENDPOINT: ${{ vars.HUB_R2_ENDPOINT }}
           CF_PURGE_TOKEN: ${{ secrets.HUB_CF_PURGE_TOKEN }}
           CF_ZONE_ID: ${{ secrets.HUB_CF_ZONE_ID }}
-        run: python3 checks/scripts/publish.py out --bucket mdblocks-hub --public-base https://mdblocks.com/hub/v3
+        run: python3 checks/scripts/publish.py out --bucket mdblocks-hub --public-base https://hub.mdblocks.com/v3
 
   notify:
     needs: catalog

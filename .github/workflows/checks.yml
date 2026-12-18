@@ -43,7 +43,7 @@ jobs:
           args=()
           if ! git -C head diff --quiet HEAD^1 HEAD -- fields.toml &&
              git -C head diff --quiet HEAD^1 HEAD -- checks/tools.toml; then
-            code=$(curl -sS -o listing.json -w '%{http_code}' https://mdblocks.com/hub-staging/v3/listing.json || true)
+            code=$(curl -sS -o listing.json -w '%{http_code}' https://hub-staging.mdblocks.com/v3/listing.json || true)
             if [ "$code" = 200 ]; then
               args+=(--listing listing.json)
             elif [ -n "$(find base/entries -name '*.toml' -print -quit 2>/dev/null)" ]; then
@@ -61,7 +61,7 @@ jobs:
           # library fails is found here.
           rechecked='[]'
           if ! git -C head diff --quiet HEAD^1 HEAD -- checks/tools.toml; then
-            rechecked=$(python3 head/checks/scripts/published.py fetch head https://mdblocks.com/hub-staging/v3 published | sed -n 's/^missing=//p')
+            rechecked=$(python3 head/checks/scripts/published.py fetch head https://hub-staging.mdblocks.com/v3 published | sed -n 's/^missing=//p')
           fi
           echo "listed=$(jq -c --argjson rechecked "$rechecked" '[.changes[] | select(.kind == "first_publication" or .kind == "update")] as $changed
             | $changed + [$rechecked[] | select(.entry as $e | $changed | all(.entry != $e))]' plan.json)" >> "$GITHUB_OUTPUT"
