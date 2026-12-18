@@ -135,18 +135,14 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.HUB_R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.HUB_R2_SECRET_ACCESS_KEY }}
           R2_ENDPOINT: ${{ vars.HUB_R2_ENDPOINT }}
-          CF_PURGE_TOKEN: ${{ secrets.HUB_CF_PURGE_TOKEN }}
-          CF_ZONE_ID: ${{ secrets.HUB_CF_ZONE_ID }}
-        run: python3 checks/scripts/publish.py out --bucket mdblocks-hub-staging --public-base "$PUBLISHED"
+        run: python3 checks/scripts/publish.py out --bucket mdblocks-hub-staging
       - name: Upload to the public bucket
         if: vars.HUB_PUBLIC == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.HUB_R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.HUB_R2_SECRET_ACCESS_KEY }}
           R2_ENDPOINT: ${{ vars.HUB_R2_ENDPOINT }}
-          CF_PURGE_TOKEN: ${{ secrets.HUB_CF_PURGE_TOKEN }}
-          CF_ZONE_ID: ${{ secrets.HUB_CF_ZONE_ID }}
-        run: python3 checks/scripts/publish.py out --bucket mdblocks-hub --public-base https://hub.mdblocks.com/v3
+        run: python3 checks/scripts/publish.py out --bucket mdblocks-hub
 
   notify:
     needs: catalog
