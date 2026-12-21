@@ -6,3 +6,8 @@ repository_id = 1497937395
 commit = "46750a7238b270cbe7d5ecab0b8401b0ace01d30"
 tag = "v0.1.0"
 reviewer = "mdblocks-team"
+
+[[reviewed]]
+commit = "47d3e48986c9cff55999f1b8cf0b7eb25f09d8c4"
+tag = "v0.1.1"
+reviewer = "mdblocks-team"
