@@ -1,0 +1,8 @@
+format = 1
+source = "github:mdblocks-labs/personal-dashboard-examples"
+repository_id = 1500844876
+
+[[reviewed]]
+commit = "1d56834f0227e691139229a080436b8639be9f88"
+tag = "v0.1.0"
+reviewer = "mdblocks-team"
