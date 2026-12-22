@@ -3,6 +3,6 @@ source = "github:mdblocks-labs/personal-dashboard-examples"
 repository_id = 1500844876
 
 [[reviewed]]
-commit = "1d56834f0227e691139229a080436b8639be9f88"
-tag = "v0.1.0"
+commit = "ed904d86ccaf09577796b34a32f3804db7315e42"
+tag = "v0.1.1"
 reviewer = "mdblocks-team"
