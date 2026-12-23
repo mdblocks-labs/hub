@@ -103,8 +103,7 @@ jobs:
           gh run download "$CHECKS" -R "$REPO" -n hub-review -D review || true
           mkdir -p review/results
           "$mdb" library hub-check head --base base --json > plan.json || true
-          mapfile -t ids < <(jq -r '[.changes[].repository_id] | unique | .[]' plan.json)
-          python3 main/checks/scripts/pull_request.py "$REPO" "$NUMBER" "${ids[@]}" > pr.json
+          python3 main/checks/scripts/pull_request.py "$REPO" "$NUMBER" > pr.json
           status=0
           "$mdb" library hub-check head --base base --pull-request pr.json --bot "$PUBLISH_BOT" \
             --results review/results --json > rule.json || status=$?

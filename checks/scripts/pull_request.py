@@ -3,7 +3,7 @@
 --pull-request` reads it (hub-repo.md §11), from the API and never from the
 pull request's content. GH_TOKEN must be set.
 
-    pull_request.py OWNER/REPO NUMBER [REPOSITORY_ID...]
+    pull_request.py OWNER/REPO NUMBER
 """
 import json
 import subprocess
@@ -22,7 +22,7 @@ def api(path, pages=False):
 
 
 def main():
-    repo, number, *ids = sys.argv[1:]
+    repo, number = sys.argv[1:]
     pr = api(f"repos/{repo}/pulls/{number}")
     commits = api(f"repos/{repo}/pulls/{number}/commits?per_page=100", pages=True)
     reviews = api(f"repos/{repo}/pulls/{number}/reviews?per_page=100", pages=True)
@@ -35,10 +35,6 @@ def main():
         permission = api(f"repos/{repo}/collaborators/{login}/permission") or {}
         if permission.get("role_name") in ("admin", "maintain", "write"):
             reviewers.append(login)
-    owners = {}
-    for repository_id in ids:
-        repository = api(f"repositories/{repository_id}")
-        owners[repository_id] = repository["owner"]["login"] if repository else None
     head = pr["head"]
     record = {
         "author": pr["user"]["login"],
@@ -58,7 +54,6 @@ def main():
             if r.get("user")
         ],
         "reviewers": reviewers,
-        "repository_owners": owners,
     }
     json.dump(record, sys.stdout, indent=2)
     print()
