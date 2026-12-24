@@ -5,9 +5,9 @@
 
 OUT holds `hub/v3/`, as `mdb library catalog` writes it. Every file must be
 JSON or an image within `block-cards.md` §8's caps and under `hub/v3/`;
-nothing in it is executed. Detail files and thumbnails go up before the
-listing, so the listing never names a missing file; keys no longer built are
-deleted after it. The site keeps no copy of a file, so nothing needs purging.
+nothing in it is executed. Detail files, thumbnails and diagrams go up first,
+then the pins, then the listing, so neither names a missing file; keys no longer
+built are deleted last. The site keeps no copy of a file, so nothing needs purging.
 Without --dry-run it needs AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and
 R2_ENDPOINT.
 """
@@ -31,7 +31,7 @@ CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
 def valid_key(key):
     """A key the catalog writes (block-cards.md §8), the site Worker's rule:
-    the listing, `<owner>/<name>/<sha>.json`, a diagram at
+    the listing, `<owner>/<name>/pin.json`, `<owner>/<name>/<sha>.json`, a diagram at
     `<sha>/diagram/<hash>.json`, or a thumbnail whose folders are a member's
     path under libraries.md's rule."""
     parts = key.removeprefix(PREFIX).split("/")
@@ -43,7 +43,7 @@ def valid_key(key):
         return False
     owner, name, file, *rest = parts
     if not rest:
-        return file.endswith(".json") and bool(COMMIT.match(file[:-5]))
+        return file == "pin.json" or file.endswith(".json") and bool(COMMIT.match(file[:-5]))
     if len(rest) == 2 and rest[0] == "diagram" and DIAGRAM.match(rest[1]):
         return bool(COMMIT.match(file))
     folders = rest[:-1]
@@ -58,6 +58,11 @@ IMAGES = {
     ".webp": "image/webp",
 }
 MIB = 1024 * 1024
+
+
+def order(key):
+    """0 for a file named by its commit, 1 for a pin, 2 for the listing (block-cards.md §10)."""
+    return 2 if key == LISTING else 1 if key.endswith("/pin.json") else 0
 
 
 def check(key, data):
@@ -135,14 +140,14 @@ def main():
     have = {} if opts.dry_run else remote(opts.bucket)
     tmp = root / ".upload"
     upload = [k for k, (data, _) in built.items() if have.get(k) != hashlib.md5(data).hexdigest()]
-    upload.sort(key=lambda k: k == LISTING)  # the listing last
+    upload.sort(key=order)
     delete = sorted(set(have) - set(built))
     for key in upload:
         print(f"upload {key}")
         if opts.dry_run:
             continue
         data, content_type = built[key]
-        cache = "public, max-age=300, must-revalidate" if key == LISTING else "public, max-age=31536000, immutable"
+        cache = "public, max-age=300, must-revalidate" if order(key) else "public, max-age=31536000, immutable"
         tmp.write_bytes(data)
         put(opts.bucket, key, tmp, content_type, cache)
         tmp.unlink()
