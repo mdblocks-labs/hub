@@ -11,3 +11,8 @@ reviewer = "mdblocks-team"
 commit = "f09868b0c94e2fe100fbe51f4a3a4ce259cb2e72"
 tag = "v0.1.1"
 reviewer = "mdblocks-team"
+
+[[reviewed]]
+commit = "12ee5f0d55394b6ddb0bafc6e2aaa99e36812728"
+tag = "v0.1.2"
+reviewer = "mdblocks-team"
