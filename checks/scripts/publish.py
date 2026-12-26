@@ -24,6 +24,8 @@ PREFIX = "hub/v3/"
 LISTING = PREFIX + "listing.json"
 HUB_NAME = re.compile(r"^[a-z_][a-z0-9_-]{0,38}$")
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
+SITE = re.compile(r"^site_[0-9A-Za-z]{22}$")
+VERSION = re.compile(r"^[1-9][0-9]{0,15}$")
 DIAGRAM = re.compile(r"^[0-9a-f]{16}\.json$")
 THUMBNAILS = {"icon.svg", "icon.png", "icon-dark.svg", "icon-dark.png", "cover.png", "cover.jpg", "cover.webp"}
 CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
@@ -32,13 +34,15 @@ CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 def valid_key(key):
     """A key the catalog writes (block-cards.md §8), the site Worker's rule:
     the listing, `<owner>/<name>/pin.json`, `<owner>/<name>/<sha>.json`, a diagram at
-    `<sha>/diagram/<hash>.json`, or a thumbnail whose folders are a member's
-    path under libraries.md's rule."""
+    `<sha>/diagram/<hash>.json`, a thumbnail whose folders are a member's
+    path under libraries.md's rule, or `sites/<site id>/<version>/preview.jpg`."""
     parts = key.removeprefix(PREFIX).split("/")
     if not key.startswith(PREFIX):
         return False
     if parts == ["listing.json"]:
         return True
+    if len(parts) == 4 and parts[0] == "sites" and SITE.match(parts[1]):
+        return bool(VERSION.match(parts[2])) and parts[3] == "preview.jpg"
     if len(parts) < 3 or not (HUB_NAME.match(parts[0]) and HUB_NAME.match(parts[1])):
         return False
     owner, name, file, *rest = parts
